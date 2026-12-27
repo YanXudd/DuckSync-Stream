@@ -1,0 +1,56 @@
+name: Publish image to GHCR
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, e.g. 1.5.00"
+        required: true
+        type: string
+      push_latest:
+        description: "Also move the :latest tag"
+        required: false
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve version
+        id: ver
+        env:
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          V="${INPUT_VERSION:-$EVENT_TAG}"
+          V="${V#v}"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - name: Download release and extract image
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          curl -fsSL -o release.tar.gz "https://github.com/YanXudd/DuckSync-Stream/releases/download/v${VERSION}/ducksync-stream-${VERSION}-release.tar.gz"
+          tar xzf release.tar.gz
+          ls -la
+      - name: Load image
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          docker load -i "ducksync-stream-${VERSION}/ducksync-stream-${VERSION}-image.tar.gz"
+          docker images
+      - name: Push to GHCR
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          PUSH_LATEST: ${{ inputs.push_latest }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "ducksync-stream:${VERSION}" "ghcr.io/yanxudd/ducksync-stream:${VERSION}"
+          docker push "ghcr.io/yanxudd/ducksync-stream:${VERSION}"
+          if [ "${PUSH_LATEST}" = "true" ] || [ "${PUSH_LATEST}" = "" ]; then
+            docker tag "ducksync-stream:${VERSION}" "ghcr.io/yanxudd/ducksync-stream:latest"
+            docker push "ghcr.io/yanxudd/ducksync-stream:latest"
+          fi

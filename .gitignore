@@ -1,0 +1,9 @@
+.env
+data/
+*.db
+*.db-*
+*.log
+*.tar.gz
+sync_folder/
+.DS_Store
+README-成品.md
