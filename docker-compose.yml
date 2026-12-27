@@ -1,9 +1,9 @@
 # DuckSync Stream（ducksync-stream）
-# 用法：cp .env.example .env && docker load -i ducksync-stream-1.5.00-image.tar.gz && docker compose up -d
+# 用法：cp .env.example .env && docker load -i ducksync-stream-1.5.01-image.tar.gz && docker compose up -d
 # 可选覆盖（写进 .env）：LICENSE_SERVER / LICENSE_BACKUP_SERVER / LICENSE_PUBLIC_KEY / LICENSE_KEY / TRUSTED_PROXIES
 services:
   ducksync-stream:
-    image: ducksync-stream:${APP_VERSION:-1.5.00}
+    image: ducksync-stream:${APP_VERSION:-1.5.01}
     container_name: ducksync-stream
     restart: unless-stopped
     security_opt:

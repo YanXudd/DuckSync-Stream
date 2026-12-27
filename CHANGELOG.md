@@ -1,5 +1,10 @@
 # 版本历史
 
+## 1.5.01
+
+- **STRM 与刮削分页条页码样式统一**：去掉 STRM 页码 `.strm-pager-num` 的 `padding: 0 2px` 与 `tabular-nums`（并移除模板里的专用 class），两边页码 span 共用同一条 `.rd-strm-pager > span` / `.rd-scrape-logpager > span` 规则，逐像素一致（实测同文本宽度 25.3px、padding 0px、font-variant normal）
+- 新增回归测试 `tests/test_703_pager_number_parity.py`
+
 ## 1.5.00
 
 - 产品更名为 **DuckSync Stream**（中文名：光鸭同步影音助手），统一替换原名称与相关标识：
