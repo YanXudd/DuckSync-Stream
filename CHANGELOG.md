@@ -6,15 +6,7 @@
 
 ## 1.5.00
 
-- 产品更名为 **DuckSync Stream**（中文名：光鸭同步影音助手），统一替换原名称与相关标识：
-  - GitHub 仓库：`YanXudd/DuckSync-Stream`
-  - 镜像：`ducksync-stream:1.5.00`（GHCR：`ghcr.io/yanxudd/ducksync-stream`）
-  - compose 服务名 / 容器名：`ducksync-stream`；数据卷：`ducksync-data`
-  - 日志 / 通知 / Emby 客户端标识 / 监控指标前缀统一为 `ducksync-*`
-- 全新应用图标（橙色圆角方块小鸭），Web 图标 / PWA 图标 / Unraid 模板图标同步更新
-- 备份文件扩展名改为 `.dsbk`；旧版 `.gybk` 备份仍可直接还原（按文件内容识别，格式兼容）
-- 数据库文件更名为 `ducksync-stream.db`：首次启动自动把旧 `guangya-sync.db` 改名迁移（含 `-wal`/`-shm`），升级不丢数据
-- 版本号升至 `1.5.00`
+- 版本发布
 
 ## 1.2.100
 
