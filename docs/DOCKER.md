@@ -2,8 +2,8 @@
 
 ## 安装
 
-1. 下载 Release 里的 `ducksync-stream-1.5.02-release.tar.gz` 并解压
-2. `docker load -i ducksync-stream-1.5.02-image.tar.gz`
+1. 下载 Release 里的 `ducksync-stream-1.5.03-release.tar.gz` 并解压
+2. `docker load -i ducksync-stream-1.5.03-image.tar.gz`
 3. `cp .env.example .env`（按需修改）
 4. `docker compose up -d`
 
@@ -18,7 +18,7 @@
 | `STRM_PATH` | `./strm` | `/app/strm` |
 | `UMASK` | `000` | — |
 
-Unraid / 群晖等面板手动建容器时填同样的字段即可（镜像 `ducksync-stream:1.5.02`）。
+Unraid / 群晖等面板手动建容器时填同样的字段即可（镜像 `ducksync-stream:1.5.03`）。
 
 ## 目录挂载
 
@@ -61,7 +61,7 @@ docker compose up -d
 
 数据在 `DATA_PATH` 里，升级只换镜像不会丢数据。回滚：改回旧版本号再 `up -d`。
 
-### 从旧版（`guangya-sync` / 1.2.x）升级到 1.5.02
+### 从旧版（`guangya-sync` / 1.2.x）升级到 1.5.03
 
 - 镜像、compose 服务名、容器名改为 `ducksync-stream`；数据卷名改为 `ducksync-data`。用默认宿主机目录 `DATA_PATH=./data` 的无需改动；用命名卷 `guangya-data` 的请把 `.env` 的 `DATA_PATH` 改为 `ducksync-data` 并迁移卷内数据。
 - 数据库文件首次启动自动从 `guangya-sync.db` 改名为 `ducksync-stream.db`（含 `-wal`/`-shm`），无需手工操作。
@@ -92,6 +92,6 @@ curl -s http://127.0.0.1:8080/api/version
 
 ```sh
 docker compose down                # 停容器，数据保留
-docker rmi ducksync-stream:1.5.02     # 删镜像
+docker rmi ducksync-stream:1.5.03     # 删镜像
 # 彻底清理再手工删除 DATA_PATH 目录
 ```
