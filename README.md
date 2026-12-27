@@ -3,7 +3,7 @@
 DuckSync Stream（光鸭同步影音助手）把本地文件夹自动、增量、可靠地同步到 [光鸭云盘](https://www.guangyapan.com) 的 Docker 应用。
 自带 Web 控制台：实时进度、任务历史、日志、策略配置、在线授权。
 
-**当前版本：`1.5.01`**
+**当前版本：`1.5.02`**
 
 ## 功能说明
 
@@ -30,11 +30,11 @@ DuckSync Stream（光鸭同步影音助手）把本地文件夹自动、增量�
 ## 安装
 
 1. 到 [Releases](https://github.com/YanXudd/DuckSync-Stream/releases) 下载
-   `ducksync-stream-1.5.01-release.tar.gz` 并解压
+   `ducksync-stream-1.5.02-release.tar.gz` 并解压
 2. 导入镜像并启动：
 
 ```sh
-docker load -i ducksync-stream-1.5.01-image.tar.gz
+docker load -i ducksync-stream-1.5.02-image.tar.gz
 cp .env.example .env
 docker compose up -d
 ```
@@ -58,7 +58,7 @@ docker compose up -d
 ### 一键脚本
 
 ```sh
-tar xzf ducksync-stream-1.5.01-release.tar.gz && cd ducksync-stream-1.5.01
+tar xzf ducksync-stream-1.5.02-release.tar.gz && cd ducksync-stream-1.5.02
 sh install.sh
 ```
 
@@ -68,7 +68,7 @@ sh install.sh
 
 | 面板字段 | 值 | 容器内 |
 |---|---|---|
-| 镜像 | `ducksync-stream:1.5.01` | 先 `docker load -i ducksync-stream-1.5.01-image.tar.gz` |
+| 镜像 | `ducksync-stream:1.5.02` | 先 `docker load -i ducksync-stream-1.5.02-image.tar.gz` |
 | Web 端口 | 容器端口 `8080`，宿主机填想用的端口 | 容器内固定 8080 |
 | 数据目录 | 宿主机目录（例 `./data`） | `/app/data` |
 | 同步目录 | 宿主机目录（例 `./sync_folder`） | `/app/sync_folder` |
@@ -107,12 +107,12 @@ docker compose up -d
 数据在 `DATA_PATH` 指定的宿主机目录里（默认 `./data`），升级只换镜像，不会丢数据。
 **回滚**：把 `.env` 的 `APP_VERSION` 改回旧版本号，再 `docker compose up -d`。
 
-### 从旧版（`guangya-sync` / 1.2.x）升级到 1.5.01
+### 从旧版（`guangya-sync` / 1.2.x）升级到 1.5.02
 
 - 镜像、compose 服务名、容器名改为 `ducksync-stream`；数据卷名改为 `ducksync-data`。若旧版用默认的宿主机目录 `DATA_PATH=./data`，无需改动；若旧版用命名卷 `guangya-data`，请把 `.env` 的 `DATA_PATH` 改为 `ducksync-data` 并迁移卷内数据（或改用宿主机目录）。
 - 数据库文件首次启动会自动从 `guangya-sync.db` 改名为 `ducksync-stream.db`（含 `-wal`/`-shm`），无需手工操作，数据不丢。
 - 备份文件扩展名改为 `.dsbk`；旧版导出的 `.gybk` 备份仍可在「还原」里直接选择还原（按文件内容识别，格式兼容）。
-- 首次升级请先 `docker compose down`，再 `docker load -i ducksync-stream-1.5.01-image.tar.gz`，更新 `.env` 的 `APP_VERSION=1.5.01` 后 `docker compose up -d`。
+- 首次升级请先 `docker compose down`，再 `docker load -i ducksync-stream-1.5.02-image.tar.gz`，更新 `.env` 的 `APP_VERSION=1.5.02` 后 `docker compose up -d`。
 
 ## 备份与迁移
 
