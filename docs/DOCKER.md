@@ -3,14 +3,14 @@
 ## 安装
 
 镜像由 GitHub Actions 自动构建并发布到 GitHub Container Registry（GHCR）：
-`ghcr.io/yanxudd/ducksync-stream:1.5.03`（固定版本）或 `:latest`（最新版）。
+`ghcr.io/yanxudd/ducksync-stream:1.5.05`（固定版本）或 `:latest`（最新版）。
 
 只需要一个 `docker-compose.yml`，**所有参数都在这个文件里，不需要 `.env`**：
 
 ```yaml
 services:
   ducksync-stream:
-    image: ghcr.io/yanxudd/ducksync-stream:1.5.03
+    image: ghcr.io/yanxudd/ducksync-stream:1.5.05
     container_name: ducksync-stream
     restart: unless-stopped
     security_opt:
@@ -51,14 +51,14 @@ docker compose up -d
 | `volumes` 第 2 项左边 | `./sync_folder` | `/app/sync_folder` |
 | `volumes` 第 3 项左边 | `./strm` | `/app/strm` |
 
-Unraid / 群晖等面板手动建容器时填同样的字段即可（镜像 `ghcr.io/yanxudd/ducksync-stream:1.5.03`，也可直接用 `unraid/ducksync-stream.xml`）。
+Unraid / 群晖等面板手动建容器时填同样的字段即可（镜像 `ghcr.io/yanxudd/ducksync-stream:1.5.05`，也可直接用 `unraid/ducksync-stream.xml`）。
 
 ### 离线安装（可选）
 
-不想通过 GHCR 拉取时，到 Releases 下载离线镜像包，导入后把 `docker-compose.yml` 的 `image` 改成 `ducksync-stream:1.5.03`：
+不想通过 GHCR 拉取时，到 Releases 下载离线镜像包，导入后把 `docker-compose.yml` 的 `image` 改成 `ducksync-stream:1.5.05`：
 
 ```sh
-docker load -i ducksync-stream-1.5.03-image.tar.gz
+docker load -i ducksync-stream-1.5.05-image.tar.gz
 docker compose up -d
 ```
 
@@ -103,7 +103,7 @@ docker compose up -d
 数据在 `./data`（或你改的目录）里，升级只换镜像不会丢数据。
 回滚：把 `image` 改回旧版本号，再 `docker compose pull && docker compose up -d`。
 
-### 从旧版（`guangya-sync` / 1.2.x）升级到 1.5.03
+### 从旧版（`guangya-sync` / 1.2.x）升级到 1.5.05
 
 - 镜像、compose 服务名、容器名改为 `ducksync-stream`。用默认宿主机目录 `./data` 的无需改动；用命名卷 `guangya-data` 的请把 compose 的 `volumes` 第 1 项改成 `./data:/app/data` 并把卷内数据拷到 `./data`。
 - 数据库文件首次启动自动从 `guangya-sync.db` 改名为 `ducksync-stream.db`（含 `-wal`/`-shm`），无需手工操作。
@@ -134,6 +134,6 @@ curl -s http://127.0.0.1:8080/api/version
 
 ```sh
 docker compose down                # 停容器，数据保留
-docker rmi ghcr.io/yanxudd/ducksync-stream:1.5.03   # 删镜像
+docker rmi ghcr.io/yanxudd/ducksync-stream:1.5.05   # 删镜像
 # 彻底清理再手工删除 ./data 目录
 ```
