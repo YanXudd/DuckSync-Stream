@@ -1,23 +1,37 @@
-# DuckSync Stream（ducksync-stream）
-# 用法：cp .env.example .env && docker load -i ducksync-stream-1.5.03-image.tar.gz && docker compose up -d
-# 可选覆盖（写进 .env）：LICENSE_SERVER / LICENSE_BACKUP_SERVER / LICENSE_PUBLIC_KEY / LICENSE_KEY / TRUSTED_PROXIES
+# =============================================================================
+# DuckSync Stream（光鸭同步影音助手）· 单个 docker-compose.yml 部署
+# -----------------------------------------------------------------------------
+# 镜像由 GitHub Actions 自动打包发布到 GHCR：
+#   ghcr.io/yanxudd/ducksync-stream:1.5.03   （固定版本；跟随最新版用 :latest）
+#
+# 所有可调参数都在这个文件里（不需要 .env）：
+#   改完保存，执行  docker compose up -d
+#
+# 登录账号 admin / 密码 adminadmin 与其他配置均已内置默认。
+# =============================================================================
 services:
   ducksync-stream:
-    image: ducksync-stream:${APP_VERSION:-1.5.03}
+    image: ghcr.io/yanxudd/ducksync-stream:1.5.03
     container_name: ducksync-stream
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     ports:
-      - "${WEB_PORT:-8080}:8080"
+      - "8080:8080"        # 宿主机端口:容器端口（容器内固定 8080，只改左边）
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    env_file:
-      - .env
     environment:
-      TZ: ${TZ:-Asia/Shanghai}
-      UMASK: ${UMASK:-000}
+      TZ: Asia/Shanghai    # 时区
+      UMASK: "000"         # 新建文件权限掩码：000=777 / 002=775 / 022=755
+      # ---- 以下可选参数，按需取消注释 ----
+      # APP_UID: "10001"   # 容器内运行身份（Unraid 常用 99）
+      # APP_GID: "10001"   # 容器内运行身份（Unraid 常用 100）
+      # TRUSTED_PROXIES: "192.168.1.10,172.17.0.0/16"   # 反向代理地址（逗号分隔）
+      # LICENSE_SERVER: ""            # 授权服务器已内置，一般不用填
+      # LICENSE_BACKUP_SERVER: ""
+      # LICENSE_PUBLIC_KEY: ""
+      # LICENSE_KEY: ""
     volumes:
-      - ${DATA_PATH:-./data}:/app/data
-      - ${SYNC_PATH:-./sync_folder}:/app/sync_folder
-      - ${STRM_PATH:-./strm}:/app/strm
+      - ./data:/app/data               # 数据目录（数据库、日志、缓存）
+      - ./sync_folder:/app/sync_folder # 同步目录（要上传的文件放这里）
+      - ./strm:/app/strm               # STRM 目录（.strm 写在这里）

@@ -2,23 +2,65 @@
 
 ## 安装
 
-1. 下载 Release 里的 `ducksync-stream-1.5.03-release.tar.gz` 并解压
-2. `docker load -i ducksync-stream-1.5.03-image.tar.gz`
-3. `cp .env.example .env`（按需修改）
-4. `docker compose up -d`
+镜像由 GitHub Actions 自动构建并发布到 GitHub Container Registry（GHCR）：
+`ghcr.io/yanxudd/ducksync-stream:1.5.03`（固定版本）或 `:latest`（最新版）。
+
+只需要一个 `docker-compose.yml`，**所有参数都在这个文件里，不需要 `.env`**：
+
+```yaml
+services:
+  ducksync-stream:
+    image: ghcr.io/yanxudd/ducksync-stream:1.5.03
+    container_name: ducksync-stream
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "8080:8080"        # 宿主机端口:容器端口（容器内固定 8080，只改左边）
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      TZ: Asia/Shanghai    # 时区
+      UMASK: "000"         # 新建文件权限掩码：000=777 / 002=775 / 022=755
+      # ---- 以下可选参数，按需取消注释 ----
+      # APP_UID: "10001"   # 容器内运行身份（Unraid 常用 99）
+      # APP_GID: "10001"   # 容器内运行身份（Unraid 常用 100）
+      # TRUSTED_PROXIES: "192.168.1.10,172.17.0.0/16"   # 反向代理地址（逗号分隔）
+      # LICENSE_SERVER: ""            # 授权服务器已内置，一般不用填
+      # LICENSE_BACKUP_SERVER: ""
+      # LICENSE_PUBLIC_KEY: ""
+      # LICENSE_KEY: ""
+    volumes:
+      - ./data:/app/data               # 数据目录（数据库、日志、缓存）
+      - ./sync_folder:/app/sync_folder # 同步目录（要上传的文件放这里）
+      - ./strm:/app/strm               # STRM 目录（.strm 写在这里）
+```
+
+```sh
+docker compose up -d
+```
 
 打开 `http://<宿主机IP>:8080`，首次登录 `admin` / `adminadmin`（请立即改密）。
 
-| 参数 | 默认 | 容器内 |
+| 位置（都在 compose 里） | 默认 | 容器内 |
 |---|---|---|
-| `WEB_PORT` | `8080` | `8080` |
+| `ports` 左边 | `8080` | `8080` |
 | `TZ` | `Asia/Shanghai` | — |
-| `DATA_PATH` | `./data` | `/app/data` |
-| `SYNC_PATH` | `./sync_folder` | `/app/sync_folder` |
-| `STRM_PATH` | `./strm` | `/app/strm` |
 | `UMASK` | `000` | — |
+| `volumes` 第 1 项左边 | `./data` | `/app/data` |
+| `volumes` 第 2 项左边 | `./sync_folder` | `/app/sync_folder` |
+| `volumes` 第 3 项左边 | `./strm` | `/app/strm` |
 
-Unraid / 群晖等面板手动建容器时填同样的字段即可（镜像 `ducksync-stream:1.5.03`）。
+Unraid / 群晖等面板手动建容器时填同样的字段即可（镜像 `ghcr.io/yanxudd/ducksync-stream:1.5.03`，也可直接用 `unraid/ducksync-stream.xml`）。
+
+### 离线安装（可选）
+
+不想通过 GHCR 拉取时，到 Releases 下载离线镜像包，导入后把 `docker-compose.yml` 的 `image` 改成 `ducksync-stream:1.5.03`：
+
+```sh
+docker load -i ducksync-stream-1.5.03-image.tar.gz
+docker compose up -d
+```
 
 ## 目录挂载
 
@@ -37,33 +79,33 @@ Unraid / 群晖等面板手动建容器时填同样的字段即可（镜像 `duc
 ## 权限
 
 容器启动时会自动对齐三个挂载目录的归属，并以非 root 运行，宿主机目录不需要手工 chown。
-如需指定运行身份，在 `.env` 里设 `APP_UID` / `APP_GID`（例如 Unraid 用 `99:100`）。
+如需指定运行身份，在 `docker-compose.yml` 的 `environment` 里取消注释 `APP_UID` / `APP_GID`（例如 Unraid 用 `99` / `100`）。
 
 ## 端口与反向代理
 
-- 宿主机端口由 `WEB_PORT` 决定。
+- 宿主机端口由 compose 的 `ports` 左边决定（容器内固定 8080）。
 - 走反向代理时把代理地址加进 `TRUSTED_PROXIES`（逗号分隔 IP 或 CIDR），反代需支持 WebSocket。
 - 建议只在反向代理或内网暴露端口，不要把 8080 直接开到公网。
 
 ## 备份与恢复
 
 - 应用内：「设置 → 安全与备份 → 导出备份」，导出 `.dsbk` 单文件（含数据库与配置）。
-- 整目录：打包或复制 `DATA_PATH` 指向的宿主机目录即可。
+- 整目录：打包或复制 `volumes` 第 1 项指向的宿主机目录（默认 `./data`）。
 
 ## 升级与回滚
 
 ```sh
-docker compose down
-docker load -i ducksync-stream-<新版本>-image.tar.gz
-# 改 .env 的 APP_VERSION
+# 先把 docker-compose.yml 的 image 改成新版本号（或 :latest）
+docker compose pull
 docker compose up -d
 ```
 
-数据在 `DATA_PATH` 里，升级只换镜像不会丢数据。回滚：改回旧版本号再 `up -d`。
+数据在 `./data`（或你改的目录）里，升级只换镜像不会丢数据。
+回滚：把 `image` 改回旧版本号，再 `docker compose pull && docker compose up -d`。
 
 ### 从旧版（`guangya-sync` / 1.2.x）升级到 1.5.03
 
-- 镜像、compose 服务名、容器名改为 `ducksync-stream`；数据卷名改为 `ducksync-data`。用默认宿主机目录 `DATA_PATH=./data` 的无需改动；用命名卷 `guangya-data` 的请把 `.env` 的 `DATA_PATH` 改为 `ducksync-data` 并迁移卷内数据。
+- 镜像、compose 服务名、容器名改为 `ducksync-stream`。用默认宿主机目录 `./data` 的无需改动；用命名卷 `guangya-data` 的请把 compose 的 `volumes` 第 1 项改成 `./data:/app/data` 并把卷内数据拷到 `./data`。
 - 数据库文件首次启动自动从 `guangya-sync.db` 改名为 `ducksync-stream.db`（含 `-wal`/`-shm`），无需手工操作。
 - 备份扩展名改为 `.dsbk`；旧版 `.gybk` 备份仍可在应用内还原（按内容识别，格式兼容）。
 
@@ -80,7 +122,7 @@ curl -s http://127.0.0.1:8080/api/version
 
 | 现象 | 处理 |
 |---|---|
-| 端口被占 | 改 `WEB_PORT` |
+| 端口被占 | 改 compose 的 `ports` 左边端口 |
 | 目录不可写 | 换支持权限的本地目录，或设 `APP_UID`/`APP_GID` |
 | 登录后停在授权卡片 | 「设置 → 版本与授权 → 在线授权」输入授权码 |
 | Emby 里不能播 | 检查 STRM 目录与 Emby 路径映射、直链是否过期 |
@@ -92,6 +134,6 @@ curl -s http://127.0.0.1:8080/api/version
 
 ```sh
 docker compose down                # 停容器，数据保留
-docker rmi ducksync-stream:1.5.03     # 删镜像
-# 彻底清理再手工删除 DATA_PATH 目录
+docker rmi ghcr.io/yanxudd/ducksync-stream:1.5.03   # 删镜像
+# 彻底清理再手工删除 ./data 目录
 ```
