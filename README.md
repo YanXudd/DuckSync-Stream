@@ -9,7 +9,7 @@ DuckSync Stream（光鸭同步影音助手）把本地文件夹自动、增量�
 
 ![DuckSync Stream 界面截图](docs/images/screenshot.png)
 
-**当前版本：`1.5.05`**
+**当前版本：`1.5.06`**
 
 ## 功能说明
 
@@ -37,7 +37,7 @@ DuckSync Stream（光鸭同步影音助手）把本地文件夹自动、增量�
 
 镜像由 GitHub Actions 自动构建并发布到 GitHub Container Registry（GHCR）：
 [`ghcr.io/yanxudd/ducksync-stream`](https://github.com/YanXudd/DuckSync-Stream/pkgs/container/ducksync-stream)
-（`1.5.05` 固定版本 / `latest` 最新版）。
+（`1.5.06` 固定版本 / `latest` 最新版）。
 
 只需要一个 `docker-compose.yml` 文件，**所有参数都写在里面，不需要 `.env`**。
 新建 `docker-compose.yml`（或直接把仓库里的 [docker-compose.yml](docker-compose.yml) 下载下来），按需改参数后启动：
@@ -45,7 +45,7 @@ DuckSync Stream（光鸭同步影音助手）把本地文件夹自动、增量�
 ```yaml
 services:
   ducksync-stream:
-    image: ghcr.io/yanxudd/ducksync-stream:1.5.05
+    image: ghcr.io/yanxudd/ducksync-stream:1.5.06
     container_name: ducksync-stream
     restart: unless-stopped
     security_opt:
@@ -98,7 +98,7 @@ docker compose up -d
 
 | 面板字段 | 值 | 容器内 |
 |---|---|---|
-| 镜像 | `ghcr.io/yanxudd/ducksync-stream:1.5.05` | 也可用 `:latest` |
+| 镜像 | `ghcr.io/yanxudd/ducksync-stream:1.5.06` | 也可用 `:latest` |
 | Web 端口 | 容器端口 `8080`，宿主机填想用的端口 | 容器内固定 8080 |
 | 数据目录 | 宿主机目录（例 `./data`） | `/app/data` |
 | 同步目录 | 宿主机目录（例 `./sync_folder`） | `/app/sync_folder` |
@@ -144,17 +144,17 @@ docker compose up -d
 不想通过 GHCR 拉取时，也可以到 [Releases](https://github.com/YanXudd/DuckSync-Stream/releases) 下载离线镜像包：
 
 ```sh
-docker load -i ducksync-stream-1.5.05-image.tar.gz
-# 把 docker-compose.yml 的 image 改成 ducksync-stream:1.5.05
+docker load -i ducksync-stream-1.5.06-image.tar.gz
+# 把 docker-compose.yml 的 image 改成 ducksync-stream:1.5.06
 docker compose up -d
 ```
 
-### 从旧版（`guangya-sync` / 1.2.x）升级到 1.5.05
+### 从旧版（`guangya-sync` / 1.2.x）升级到 1.5.06
 
 - 镜像、compose 服务名、容器名改为 `ducksync-stream`。旧版若用默认的宿主机目录 `./data`，无需改动；若旧版用命名卷 `guangya-data`，请把 `docker-compose.yml` 的 `volumes` 第 1 项改成 `./data:/app/data` 并把卷内数据拷到 `./data`。
 - 数据库文件首次启动会自动从 `guangya-sync.db` 改名为 `ducksync-stream.db`（含 `-wal`/`-shm`），无需手工操作，数据不丢。
 - 备份文件扩展名改为 `.dsbk`；旧版导出的 `.gybk` 备份仍可在「还原」里直接选择还原（按文件内容识别，格式兼容）。
-- 首次升级请先 `docker compose down`，把 `docker-compose.yml` 的 `image` 改为 `ghcr.io/yanxudd/ducksync-stream:1.5.05`，再 `docker compose pull && docker compose up -d`。
+- 首次升级请先 `docker compose down`，把 `docker-compose.yml` 的 `image` 改为 `ghcr.io/yanxudd/ducksync-stream:1.5.06`，再 `docker compose pull && docker compose up -d`。
 
 ## 备份与迁移
 

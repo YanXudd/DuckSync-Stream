@@ -11,7 +11,7 @@
 | `volumes` 第 1 项左边 | `./data` | 数据目录（宿主机）→ `/app/data` |
 | `volumes` 第 2 项左边 | `./sync_folder` | 同步目录（宿主机）→ `/app/sync_folder` |
 | `volumes` 第 3 项左边 | `./strm` | STRM 目录（宿主机）→ `/app/strm` |
-| `image` | `ghcr.io/yanxudd/ducksync-stream:1.5.05` | 镜像版本（`:latest` 跟随最新） |
+| `image` | `ghcr.io/yanxudd/ducksync-stream:1.5.06` | 镜像版本（`:latest` 跟随最新） |
 
 - 登录账号 `admin` / 密码 `adminadmin` 已内置，登录后请在界面里改掉。
 - 授权、会话、限速、并发等都已内置默认值，不用设置。
