@@ -2,7 +2,7 @@
 # DuckSync Stream（光鸭同步影音助手）· 单个 docker-compose.yml 部署
 # -----------------------------------------------------------------------------
 # 镜像由 GitHub Actions 自动打包发布到 GHCR：
-#   ghcr.io/yanxudd/ducksync-stream:1.5.06   （固定版本；跟随最新版用 :latest）
+#   ghcr.io/yanxudd/ducksync-stream:1.5.07   （固定版本；跟随最新版用 :latest）
 #
 # 所有可调参数都在这个文件里（不需要 .env）：
 #   改完保存，执行  docker compose up -d
@@ -11,7 +11,7 @@
 # =============================================================================
 services:
   ducksync-stream:
-    image: ghcr.io/yanxudd/ducksync-stream:1.5.06
+    image: ghcr.io/yanxudd/ducksync-stream:1.5.07
     container_name: ducksync-stream
     restart: unless-stopped
     security_opt:
